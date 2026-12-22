@@ -1,0 +1,36 @@
+# Render Blueprint: two separate web services (the two APIs).
+# Put this file in the ROOT of your GitHub repo (the folder that holds server/, scheduler-service/, client/).
+services:
+  - type: web
+    name: clashfree-scheduler
+    runtime: node
+    rootDir: scheduler-service
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: SERVICE_KEY
+        sync: false          # you type it in the Render dashboard
+
+  - type: web
+    name: clashfree-core-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SCHEDULER_URL
+        sync: false          # https://clashfree-scheduler.onrender.com
+      - key: SCHEDULER_KEY
+        sync: false          # must equal SERVICE_KEY above
+      - key: CLIENT_URL
+        sync: false          # your Vercel URL, no trailing slash
+      - key: SCHEDULER_TIMEOUT_MS
+        value: "60000"
