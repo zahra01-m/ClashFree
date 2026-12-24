@@ -41,9 +41,9 @@ Scheduling classes by hand easily double-books a teacher, room or section. Clash
 
 | Manage data | System status |
 |---|---|
-| ![Manage teachers, rooms, sections and courses](docs/screenshots/manage-data.png) | ![Live status of both APIs](docs/screenshots/system.png) |
+| ![Manage teachers, rooms, sections and courses](docs/screenshots/manage-data.png) | ![Live status of both APIs](docs/screenshots/system.jpg) |
 | **Dark mode** | **Student view** |
-| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Student timetable](docs/screenshots/student-view.png) |
+| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Student timetable](docs/screenshots/student.jpg) |
 | **Login** | **Register** |
 | ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
 
