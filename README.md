@@ -34,7 +34,7 @@ Scheduling classes by hand easily double-books a teacher, room or section. Clash
 ## Screenshots
 
 ### Timetable generator
-![Generated timetable with drag and drop grid](docs/screenshots/timetable.png)
+![Generated timetable with drag and drop grid](docs/screenshots/timetable.jpg)
 
 ### Admin dashboard
 ![Dashboard with charts and heatmap](docs/screenshots/dashboard.png)
