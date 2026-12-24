@@ -1,70 +1,127 @@
-# ClashFree: Smart Timetable Generator
+<div align="center">
 
-Generates conflict-free university timetables automatically (no teacher, room or section booked twice) and lets the
-admin fix them by drag and drop with live clash feedback. Built for CSC337 Advanced Web Technologies (CLO-5 and CLO-6).
+# ClashFree: Smart University Timetable Generator
 
-## Architecture: two REST APIs
+**Full-stack MERN + TypeScript app that builds clash-free timetables automatically**
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+
+![ClashFree login screen](docs/screenshots/login.png)
+
+</div>
+
+## Overview
+
+Scheduling classes by hand easily double-books a teacher, room or section. ClashFree generates the timetable with a backtracking algorithm and checks every manual change before saving it.
+
+**My role:** solo developer (UI, REST APIs, database, scheduling algorithm), built for CSC337 Advanced Web Technologies.
+
+## Highlights
+
+- **Constraint-based scheduling:** backtracking algorithm with 5 hard rules
+- **Two REST APIs:** the Core API handles users and data; a separate Scheduler API runs the algorithm, protected by a service key
+- **Drag-and-drop editing:** live green/red clash feedback, server-side re-check and undo
+- **Helpful failures:** pre-flight checks and messages that name the session that could not be placed
+- **Role-based access:** admin, teacher and student
+- **Security:** JWT, bcrypt, role middleware, input validation, login rate limiting, security headers
+- **Extras:** analytics dashboard, system status page, dark mode, print/PDF and CSV export
+
+## Screenshots
+
+### Timetable generator
+![Generated timetable with drag and drop grid](docs/screenshots/timetable.png)
+
+### Admin dashboard
+![Dashboard with charts and heatmap](docs/screenshots/dashboard.png)
+
+| Manage data | System status |
+|---|---|
+| ![Manage teachers, rooms, sections and courses](docs/screenshots/manage-data.png) | ![Live status of both APIs](docs/screenshots/system.png) |
+| **Dark mode** | **Student view** |
+| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Student timetable](docs/screenshots/student-view.png) |
+| **Login** | **Register** |
+| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
+
+## Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, dnd-kit, Axios |
+| Backend | Node.js, Express, TypeScript, REST API, JWT, bcrypt |
+| Database | MongoDB, Mongoose |
+| Testing and docs | Custom test scripts, Postman, Swagger / OpenAPI |
+| Deployment config | Render, Vercel, MongoDB Atlas |
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  B[React client<br/>Vercel] -->|REST + JWT| C[Core API<br/>Express + TypeScript]
-  C -->|Mongoose| D[(MongoDB Atlas)]
-  C -->|axios + x-service-key| S[Scheduler API<br/>backtracking + clash check]
+  B[React client] -->|REST + JWT| C[Core API :5000]
+  C -->|Mongoose| D[(MongoDB)]
+  C -->|REST + service key| S[Scheduler API :5001]
 ```
 
-| Service | Folder | Port | Job |
-|---|---|---|---|
-| React client | `client/` | 5173 | UI, drag and drop, role-based pages |
-| Core API | `server/` | 5000 | Users, JWT, MongoDB, CRUD. A REST server **and** a REST client of the Scheduler |
-| Scheduler API | `scheduler-service/` | 5001 | Only the algorithm. No database, no login. Accepts only requests with the secret key |
+## API overview
 
-## Features
-- Backtracking scheduler with 5 hard rules; a failed run explains which session could not be placed and why
-- Pre-flight check that finds data problems (no lab room, overloaded teacher, full section) before generating
-- Drag and drop editing: every move is checked by the Scheduler (green / red) and re-checked by the server before saving; undo last move
-- Roles: admin (everything), teacher and student (read-only own timetable, today's classes)
-- Dashboard with charts and heatmap, System page with live status of both APIs and a live feed of calls between them
-- Dark mode, mobile menu, toasts and confirm dialogs, search in tables, print / PDF and CSV export, profile and password change
-- Security: bcrypt, JWT, role middleware, service key between APIs, input validation, login rate limit, security headers
-- Swagger API documentation at `/api/docs`, Postman collection in `postman/`
-
-## Endpoints
-Full, interactive list: run the Core API and open **http://localhost:5000/api/docs** (OpenAPI 3).
-
-### Core API (`:5000/api`)
 | Method | Route | Purpose | Access |
 |---|---|---|---|
-| POST | /auth/register, /auth/login | Sign up, log in, receive JWT (rate limited) | Public |
-| PUT | /account/password | Change own password | Logged in |
-| GET POST PUT DELETE | /teachers, /rooms, /sections, /courses, /users | CRUD (validated) | Admin |
-| POST | /timetable/generate | Load data, call Scheduler `/generate`, save entries | Admin |
-| POST | /timetable/check | Call Scheduler `/check` for one move | Admin |
-| PUT | /timetable/entry/:id | Re-check on the server, then save the move | Admin |
-| GET | /timetable/me, /teacher/:id, /room/:id, /section/:name | Read timetables | Logged in |
-| GET | /system/status, /system/activity, /dashboard/stats | Monitoring and statistics | Admin |
-| GET | /health, /docs, /openapi.json | Health check and documentation | Public |
+| POST | `/api/auth/register`, `/api/auth/login` | Sign up and log in | Public |
+| CRUD | `/api/teachers`, `/api/rooms`, `/api/sections`, `/api/courses`, `/api/users` | Manage data | Admin |
+| POST | `/api/timetable/generate` | Generate timetable | Admin |
+| PUT | `/api/timetable/entry/:id` | Validate and save a move | Admin |
+| GET | `/api/timetable/me` | Own timetable | Logged in |
 
-### Scheduler API (`:5001`)
-| Method | Route | Purpose | Access |
-|---|---|---|---|
-| GET | /health | Is the service alive | Open |
-| POST | /generate | Backtracking generator | Service key |
-| POST | /check | Validate one move against the 5 hard rules | Service key |
+Full interactive docs: `http://localhost:5000/api/docs`
 
-## Run locally
-1. `scheduler-service`: `npm install`, copy `.env.example` to `.env` (set `SERVICE_KEY`), `npm run dev`
-2. `server`: `npm install`, copy `.env.example` to `.env`, `npm run seed`, `npm run dev`
-3. `client`: `npm install`, `npm run dev`, open http://localhost:5173
+## Getting started
 
-Demo logins (from the seed): `admin@clashfree.com / admin123`, `student7a@clashfree.com / student123`.
+**Requirements:** Node.js and MongoDB (local or Atlas).
+
+```bash
+git clone https://github.com/zahra01-m/ClashFree.git
+cd ClashFree
+```
+
+Run each service in its own terminal. First copy `.env.example` to `.env` in each folder.
+
+```bash
+# 1. Scheduler API (set SERVICE_KEY)
+cd scheduler-service && npm install && npm run dev
+
+# 2. Core API (set MONGO_URI, JWT_SECRET; SCHEDULER_KEY must equal SERVICE_KEY)
+cd server && npm install && npm run seed && npm run dev
+
+# 3. Client
+cd client && npm install && npm run dev
+```
+
+Open `http://localhost:5173`.
+
+> **Warning:** `npm run seed` deletes existing users and timetable data before adding demo data. Use it only on a development database.
+
+| Demo role (local seed) | Email | Password |
+|---|---|---|
+| Admin | admin@clashfree.com | admin123 |
+| Teacher | ali@clashfree.com | teacher123 |
+| Student | student7a@clashfree.com | student123 |
 
 ## Testing
-| What | Command | Covers |
-|---|---|---|
-| Scheduler self-test | `cd scheduler-service; npm test` | generate, clash detection, impossible lab |
-| Server unit tests | `cd server; node tests/run-all.js` | input validation, rate limiter, security headers, heatmap, activity log |
-| Full system check | `node smoke-test.js` (servers running) | security and roles, API-to-API link, then re-verifies every hard rule on the finished timetable and that a clashing move is refused and not saved |
-| API tests | import `postman/ClashFree.postman_collection.json` into Postman and run the collection | auth, CRUD, 401/403/409, timetable |
 
-## Deployment
-See `DEPLOYMENT.md` (Render for both APIs, Vercel for the client, MongoDB Atlas). `node deploy-prep.js` checks that everything is ready.
+```bash
+cd scheduler-service && npm test       # generation and clash detection
+cd server && node tests/run-all.js     # server unit tests
+node smoke-test.js                     # end to end, with all services running
+```
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment steps.
+
+## Author
+
+**Zahra Mushtaq**, final-year BSCS student and Flutter developer
+
+[GitHub](https://github.com/zahra01-m) · [LinkedIn](https://www.linkedin.com/in/zahra-mushtaq-)
